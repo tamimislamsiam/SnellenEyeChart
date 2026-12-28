@@ -12,6 +12,7 @@ jobs:
       - name: Unzip project
         run: |
           unzip -o SnellenEyeChart-Android.zip
+          python3 -c 'from pathlib import Path; p=Path("SnellenEyeChart/app/src/main/java/com/clinical/snellenchart/ui/components/CalibrationDialog.kt"); p.write_text(p.read_text().replace("85.6 × 53.98 mm\n", "85.6 × 53.98 mm\\n"))'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
