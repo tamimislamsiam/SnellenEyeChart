@@ -405,17 +405,26 @@ fun EyeChartApp() {
                                     fontFamily = FontFamily.SansSerif
                                 )
                             }
-                            Optotype.SNELLEN -> {
+                                                        Optotype.SNELLEN -> {
                                 val exactSp = with(density) { (heightPx / fontScale).toSp() }
-                                val word = (0 until 5).map { SLOAN_LETTERS[rng.nextInt(SLOAN_LETTERS.size)] }.joinToString(" ")
+                                val count = when {
+                                    level.denominator >= 200 -> 2
+                                    level.denominator >= 100 -> 4
+                                    else -> 5
+                                }
+                                val word = (0 until count).map { SLOAN_LETTERS[rng.nextInt(SLOAN_LETTERS.size)] }.joinToString(" ")
                                 Text(
                                     text = word,
                                     fontSize = exactSp,
+                                    lineHeight = exactSp * 1.25f,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.Black,
-                                    fontFamily = FontFamily.Monospace
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
+
                             Optotype.TUMBLING_E -> {
                                 Row(horizontalArrangement = Arrangement.spacedBy(with(density) { (heightPx * 0.8f).toDp() })) {
                                     repeat(5) {
