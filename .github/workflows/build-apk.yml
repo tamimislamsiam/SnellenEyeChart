@@ -413,4 +413,6 @@ jobs:
         working-directory: SnellenEyeChart
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
- 
+        with:
+          name: SnellenEyeChart-debug
+          path: SnellenEyeChart/app/build/outputs/apk/debug/app-debug.apk
