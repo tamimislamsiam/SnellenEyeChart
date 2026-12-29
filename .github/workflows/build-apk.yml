@@ -357,6 +357,7 @@ jobs:
           }
           EOF
           find SnellenEyeChart/app/src/main/java -name "MainActivity.kt" -exec cp -f /tmp/MainActivity.kt {} \;
+          rm -rf SnellenEyeChart/app/src/main/java/com/clinical/snellenchart/ui
 
           # 2. Change app name to "Eye Test"
           mkdir -p SnellenEyeChart/app/src/main/res/values
