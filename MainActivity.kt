@@ -437,7 +437,7 @@ fun EyeChartApp() {
             }
         }
     }
-}
+
 
 @Composable
 fun CrispTumblingE(sizePx: Int, direction: Int, color: Color) {
