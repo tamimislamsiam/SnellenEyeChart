@@ -14,7 +14,8 @@ jobs:
           unzip -o SnellenEyeChart-Android.zip
           find SnellenEyeChart/app/src/main/java -name "MainActivity.kt" -exec cp -f MainActivity.kt {} \;
           rm -rf SnellenEyeChart/app/src/main/java/com/clinical/snellenchart/ui
-
+          rm -rf SnellenEyeChart/app/src/main/res/mipmap-*
+       
           mkdir -p SnellenEyeChart/app/src/main/res/values
           printf '<resources>\n    <string name="app_name">Eye Test</string>\n</resources>\n' > SnellenEyeChart/app/src/main/res/values/strings.xml
 
