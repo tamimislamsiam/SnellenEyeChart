@@ -374,6 +374,7 @@ jobs:
                           verticalArrangement = Arrangement.spacedBy(20.dp),
                           horizontalAlignment = Alignment.CenterHorizontally
                       ) {
+                          
                               val levels = if (mode == AppMode.NEAR) NEAR_LEVELS else DISTANCE_LEVELS
                     val density = LocalDensity.current
 
