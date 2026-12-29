@@ -374,4 +374,204 @@ jobs:
                           verticalArrangement = Arrangement.spacedBy(20.dp),
                           horizontalAlignment = Alignment.CenterHorizontally
                       ) {
-                          val levels = if (mode
+                              val levels = if (mode == AppMode.NEAR) NEAR_LEVELS else DISTANCE_LEVELS
+                    val density = LocalDensity.current
+
+                    levels.forEachIndexed { idx, level ->
+                        val heightMm = base2020HeightMm * (level.denominator / 20f)
+                        val heightPx = (heightMm * pxPerMm).roundToInt().coerceAtLeast(5)
+                        val isWhoCutoff = mode == AppMode.NEAR && level.denominator == 40
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(
+                                    if (isWhoCutoff) Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFFEF2F2))
+                                        .padding(vertical = 10.dp, horizontal = 8.dp)
+                                    else Modifier
+                                ),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (isWhoCutoff) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFFDC2626))
+                                    )
+                                }
+                                Text(
+                                    text = if (mode == AppMode.NEAR) "${level.nearTag}  •  ${level.label}  •  ${"%.2f".format(heightMm)} mm"
+                                    else "${level.label}  •  ${"%.2f".format(heightMm)} mm",
+                                    fontSize = 11.sp,
+                                    color = if (isWhoCutoff) Color(0xFFB91C1C) else textSecondary,
+                                    fontWeight = if (isWhoCutoff) FontWeight.Bold else FontWeight.Medium
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            val rng = remember(seed, idx) { Random(seed * 100 + idx) }
+
+                            when (optotype) {
+                                Optotype.JAEGER -> {
+                                    val exactSp = with(density) { (heightPx / fontScale).toSp() }
+                                    Text(
+                                        text = level.sampleText,
+                                        fontSize = exactSp,
+                                        lineHeight = exactSp * 1.4f,
+                                        color = Color.Black,
+                                        fontFamily = FontFamily.SansSerif
+                                    )
+                                }
+                                Optotype.SNELLEN -> {
+                                    val exactSp = with(density) { (heightPx / fontScale).toSp() }
+                                    val word = (0 until 5).map { SLOAN_LETTERS[rng.nextInt(SLOAN_LETTERS.size)] }.joinToString(" ")
+                                    Text(
+                                        text = word,
+                                        fontSize = exactSp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.Black,
+                                        fontFamily = FontFamily.Monospace
+                                    )
+                                }
+                                Optotype.TUMBLING_E -> {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(with(density) { (heightPx * 0.8f).toDp() })) {
+                                        repeat(5) {
+                                            CrispTumblingE(sizePx = heightPx, direction = rng.nextInt(4), color = Color.Black)
+                                        }
+                                    }
+                                }
+                                Optotype.LANDOLT_C -> {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(with(density) { (heightPx * 0.8f).toDp() })) {
+                                        repeat(5) {
+                                            CrispLandoltC(sizePx = heightPx, direction = rng.nextInt(4), color = Color.Black)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun CrispTumblingE(sizePx: Int, direction: Int, color: Color) {
+        val density = LocalDensity.current
+        val sizeDp = with(density) { sizePx.toDp() }
+        val strokePx = (sizePx / 5f).roundToInt().coerceAtLeast(1)
+
+        Canvas(modifier = Modifier.size(sizeDp)) {
+            val w = sizePx.toFloat()
+            val s = strokePx.toFloat()
+            val paint = Paint().apply {
+                this.color = color.toArgb()
+                isAntiAlias = false
+                style = Paint.Style.FILL
+            }
+            drawContext.canvas.nativeCanvas.apply {
+                save()
+                rotate(direction * 90f, w / 2f, w / 2f)
+                drawRect(0f, 0f, s, w, paint)
+                drawRect(0f, 0f, w, s, paint)
+                drawRect(0f, (w - s) / 2f, w, (w + s) / 2f, paint)
+                drawRect(0f, w - s, w, w, paint)
+                restore()
+            }
+        }
+    }
+
+    @Composable
+    fun CrispLandoltC(sizePx: Int, direction: Int, color: Color) {
+        val density = LocalDensity.current
+        val sizeDp = with(density) { sizePx.toDp() }
+        val strokePx = (sizePx / 5f).roundToInt().coerceAtLeast(1)
+
+        Canvas(modifier = Modifier.size(sizeDp)) {
+            val w = sizePx.toFloat()
+            val s = strokePx.toFloat()
+            val paint = Paint().apply {
+                this.color = color.toArgb()
+                isAntiAlias = false
+                style = Paint.Style.FILL
+            }
+            drawContext.canvas.nativeCanvas.apply {
+                save()
+                rotate(direction * 90f, w / 2f, w / 2f)
+                drawRect(0f, 0f, w, s, paint)
+                drawRect(0f, w - s, w, w, paint)
+                drawRect(0f, 0f, s, w, paint)
+                drawRect(w - s, 0f, w, (w - s) / 2f, paint)
+                drawRect(w - s, (w + s) / 2f, w, w, paint)
+                restore()
+            }
+        }
+    }
+    EOF
+    find SnellenEyeChart/app/src/main/java -name "MainActivity.kt" -exec cp -f /tmp/MainActivity.kt {} \;
+    rm -rf SnellenEyeChart/app/src/main/java/com/clinical/snellenchart/ui
+
+    # 2. Change app name to "Eye Test"
+    mkdir -p SnellenEyeChart/app/src/main/res/values
+    cat << 'EOF' > SnellenEyeChart/app/src/main/res/values/strings.xml
+    <resources>
+        <string name="app_name">Eye Test</string>
+    </resources>
+    EOF
+
+    # 3. Create a crisp vector eye app icon
+    mkdir -p SnellenEyeChart/app/src/main/res/drawable
+    cat << 'EOF' > SnellenEyeChart/app/src/main/res/drawable/ic_eye_launcher.xml
+    <vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="108dp"
+        android:height="108dp"
+        android:viewportWidth="24"
+        android:viewportHeight="24">
+        <path
+            android:fillColor="#0F62FE"
+            android:pathData="M0,0h24v24h-24z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M12,6.5C7,6.5 2.73,9.61 1,14c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5C21.27,9.61 17,6.5 12,6.5zM12,19c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5z" />
+        <path
+            android:fillColor="#0F62FE"
+            android:pathData="M12,11a3,3 0,1 0,0 6,3 3,0 0,0 0,-6z" />
+        <path
+            android:fillColor="#002B75"
+            android:pathData="M12,12.5a1.5,1.5 0,1 0,0 3,1.5 1.5,0 0,0 0,-3z" />
+    </vector>
+    EOF
+
+    # 4. Point AndroidManifest.xml to the new name and icon
+    python3 -c '
+    import re
+    from pathlib import Path
+    p = Path("SnellenEyeChart/app/src/main/AndroidManifest.xml")
+    txt = p.read_text()
+    txt = re.sub(r"android:label=\"[^\"]*\"", "android:label=\"@string/app_name\"", txt)
+    txt = re.sub(r"android:icon=\"[^\"]*\"", "android:icon=\"@drawable/ic_eye_launcher\"", txt)
+    txt = re.sub(r"android:roundIcon=\"[^\"]*\"", "android:roundIcon=\"@drawable/ic_eye_launcher\"", txt)
+    p.write_text(txt)
+    '
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build Debug APK
+        working-directory: SnellenEyeChart
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnellenEyeChart-debug
+          path: SnellenEyeChart/app/build/outputs/apk/debug/app-debug.apk
